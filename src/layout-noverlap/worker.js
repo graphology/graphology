@@ -106,7 +106,12 @@ NoverlapLayoutSupervisor.prototype.handleMessage = function (event) {
 
   var matrix = new Float32Array(event.data.nodes);
 
-  helpers.assignLayoutChanges(this.graph, matrix, this.outputReducer);
+  helpers.assignLayoutChanges(
+    this.graph,
+    matrix,
+    this.outputReducer,
+    this.matrices.fixedPositions
+  );
   this.matrices.nodes = matrix;
 
   if (event.data.result.converged) {
@@ -154,8 +159,14 @@ NoverlapLayoutSupervisor.prototype.start = function () {
   if (this.running) return this;
 
   // Building matrices
+  var fixedPositions = new Map();
   this.matrices = {
-    nodes: helpers.graphToByteArray(this.graph, this.inputReducer)
+    nodes: helpers.graphToByteArray(
+      this.graph,
+      this.inputReducer,
+      fixedPositions
+    ),
+    fixedPositions: fixedPositions
   };
 
   this.running = true;
