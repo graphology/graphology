@@ -39,32 +39,32 @@ _Utilities_
 
 ### circular
 
-Arranges the node in a circle (or an sphere/hypersphere in higher dimensions).
+Arranges nodes on a circle in two dimensions.
 
 _Example_
 
 ```js
 import {circular} from 'graphology-layout';
 // Alternatively, to load only the relevant code:
-import circular from 'graphology-layout/circular';
+// import circular from 'graphology-layout/circular';
 
 const positions = circular(graph);
 
 // With options:
-const positions = circular(graph, {scale: 100});
+const scaled = circular(graph, {scale: 100});
 
 // To directly assign the positions to the nodes:
 circular.assign(graph);
 
 // To pass custom dimensions
-const positions = random(graph, {dimensions: ['x1', 'x2']});
+const custom = circular(graph, {dimensions: ['x1', 'x2']});
 ```
 
 _Arguments_
 
 - **graph** _Graph_: target graph.
 - **options** <span class="code">?object</span>: options:
-  - **dimensions** <span class="code">?array</span> <span class="default">['x', 'y']</span>: dimensions of the layout. Cannot work with dimensions != 2.
+  - **dimensions** <span class="code">?array</span> <span class="default">['x', 'y']</span>: names of the two coordinate attributes.
   - **center** <span class="code">?number</span> <span class="default">0.5</span>: center of the layout.
   - **scale** <span class="code">?number</span> <span class="default">1</span>: scale of the layout.
 
