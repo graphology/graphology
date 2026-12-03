@@ -39,7 +39,7 @@ _Utilities_
 
 ### circular
 
-Arranges the node in a circle (or an sphere/hypersphere in higher dimensions).
+Arranges nodes in a circle.
 
 _Example_
 
@@ -57,7 +57,7 @@ const positions = circular(graph, {scale: 100});
 circular.assign(graph);
 
 // To pass custom dimensions
-const positions = random(graph, {dimensions: ['x1', 'x2']});
+const positions = circular(graph, {dimensions: ['x1', 'x2']});
 ```
 
 _Arguments_
