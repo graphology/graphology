@@ -45,21 +45,35 @@ function abstractSynchronousLayout(assign, graph, params) {
     throw new Error('graphology-layout-noverlap: ' + validationError.message);
 
   // Building matrices
-  var matrix = helpers.graphToByteArray(graph, params.inputReducer),
-    converged = false,
-    i;
+  var fixedPositions = new Map();
+  var matrix = helpers.graphToByteArray(
+    graph,
+    params.inputReducer,
+    fixedPositions
+  );
+  var converged = false;
 
   // Iterating
-  for (i = 0; i < maxIterations && !converged; i++)
+  for (var i = 0; i < maxIterations && !converged; i++)
     converged = iterate(settings, matrix).converged;
 
   // Applying
   if (assign) {
-    helpers.assignLayoutChanges(graph, matrix, params.outputReducer);
+    helpers.assignLayoutChanges(
+      graph,
+      matrix,
+      params.outputReducer,
+      fixedPositions
+    );
     return;
   }
 
-  return helpers.collectLayoutChanges(graph, matrix, params.outputReducer);
+  return helpers.collectLayoutChanges(
+    graph,
+    matrix,
+    params.outputReducer,
+    fixedPositions
+  );
 }
 
 /**
