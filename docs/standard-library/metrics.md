@@ -22,6 +22,7 @@ npm install graphology-metrics
 
 _Graph metrics_
 
+- [Average clustering coefficient](#average-clustering-coefficient)
 - [Density](#density)
 - [Diameter](#diameter)
 - [Extent](#extent)
@@ -31,6 +32,7 @@ _Graph metrics_
 
 _Node metrics_
 
+- [Clustering coefficient](#clustering-coefficient)
 - [Eccentricity](#eccentricity)
 - [Weighted degree](#weighted-degree)
 
@@ -59,6 +61,32 @@ _Layout quality metrics_
 - [Stress](#stress)
 
 ## Graph metrics
+
+### Average clustering coefficient
+
+Computes the average [clustering coefficient](https://en.wikipedia.org/wiki/Clustering_coefficient) of the given graph, i.e. the mean of the local clustering coefficient of all its nodes, as defined by the [node-level metric](#clustering-coefficient). Isolated nodes count as `0` and mixed graphs are not supported.
+
+Self-loops are ignored, and parallel edges of a multigraph are counted once.
+
+Runs in `O(N * d^2)`, `d` being the maximum total degree of a node.
+
+```js
+import {UndirectedGraph} from 'graphology';
+import averageClusteringCoefficient from 'graphology-metrics/graph/clustering-coefficient';
+
+const graph = new UndirectedGraph();
+graph.mergeEdge('a', 'b');
+graph.mergeEdge('b', 'c');
+graph.mergeEdge('c', 'a');
+graph.addNode('d');
+
+averageClusteringCoefficient(graph);
+>>> 0.75
+```
+
+_Arguments_
+
+- **graph** _Graph_: target graph.
 
 ### Density
 
@@ -273,6 +301,42 @@ _Arguments_
 - **graph** _Graph_: target graph.
 - **node** _any_: desired node.
 - **getEdgeWeight** <span class="code">?string\|function</span>: name of the edge weight attribute or getter function.
+
+### Clustering coefficient
+
+Computes the local [clustering coefficient](https://en.wikipedia.org/wiki/Clustering_coefficient) of a node, i.e. the proportion of the possible edges between its neighbors that actually exist. It is comprised between `0` and `1`, and is `0` for nodes having less than two neighbors.
+
+Undirected graphs use the standard formula `c = 2 * T / (d * (d - 1))`, `T` being the number of triangles through the node and `d` its degree. Directed graphs use [Fagiolo's generalisation](https://arxiv.org/abs/physics/0612169), the one implemented by `networkx`: `c = t / (2 * (dt * (dt - 1) - 2 * db))`, where `t` is the number of directed triangles through the node, `dt` its total degree and `db` its reciprocal degree. Mixed graphs are not supported.
+
+Self-loops are ignored, and parallel edges of a multigraph are counted once.
+
+Runs in `O(d^2)`, `d` being the total degree of the node.
+
+```js
+import {UndirectedGraph} from 'graphology';
+import {
+  clusteringCoefficient,
+  clusteringCoefficients
+} from 'graphology-metrics/node/clustering-coefficient';
+
+const graph = new UndirectedGraph();
+graph.mergeEdge('a', 'b');
+graph.mergeEdge('b', 'c');
+graph.mergeEdge('c', 'a');
+graph.addNode('d');
+
+// For a single node:
+clusteringCoefficient(graph, 'a');
+>>> 1
+
+// For every node, as an object:
+clusteringCoefficients(graph);
+```
+
+_Arguments_
+
+- **graph** _Graph_: target graph.
+- **node** _any_: desired node. Only for `clusteringCoefficient`.
 
 ### Eccentricity
 

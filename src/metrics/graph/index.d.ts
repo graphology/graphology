@@ -1,3 +1,4 @@
+export {default as averageClusteringCoefficient} from './clustering-coefficient';
 export {
   abstractDensity,
   density,

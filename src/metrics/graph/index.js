@@ -1,6 +1,7 @@
 var density = require('./density.js');
 var extent = require('./extent.js');
 
+exports.averageClusteringCoefficient = require('./clustering-coefficient.js');
 exports.diameter = require('./diameter.js');
 exports.modularity = require('./modularity.js');
 exports.simpleSize = require('./simple-size.js');

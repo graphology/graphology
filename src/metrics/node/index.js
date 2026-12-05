@@ -1,6 +1,9 @@
+var cc = require('./clustering-coefficient.js');
 var wd = require('./weighted-degree.js');
 
 exports.clusteringAmbiguity = require('./clustering-ambiguity.js');
+exports.clusteringCoefficient = cc.clusteringCoefficient;
+exports.clusteringCoefficients = cc.clusteringCoefficients;
 exports.eccentricity = require('./eccentricity.js');
 
 exports.weightedDegree = wd.weightedDegree;

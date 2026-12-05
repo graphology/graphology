@@ -2,6 +2,7 @@
 
 ## 2.4.3 (provisional)
 
+- Adding `node/clusteringCoefficient`, `node/clusteringCoefficients` and `graph/averageClusteringCoefficient`.
 - Fixing `centrality/pagerank` with 0 weights.
 
 ## 2.4.2
