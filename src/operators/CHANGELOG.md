@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 (provisional)
+
+- Fixing `disjointUnion` wrt edge attributes.
+
 ## 1.6.1
 
 - Improved performance of `reverse`.

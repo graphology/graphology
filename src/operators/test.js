@@ -210,8 +210,8 @@ describe('graphology-operators', function () {
         addNodesFrom(G, [1, 2]);
         addNodesFrom(H, [1, 3]);
 
-        G.addEdge('1', '2');
-        H.addEdge('1', '3');
+        G.addEdge('1', '2', {id: 'one'});
+        H.addEdge('1', '3', {id: 'two'});
 
         var R = disjointUnion(G, H);
 
@@ -223,6 +223,9 @@ describe('graphology-operators', function () {
           ['0', '1'],
           ['2', '3']
         ]);
+
+        assert.deepStrictEqual(R.getEdgeAttributes('0', '1'), {id: 'one'});
+        assert.deepStrictEqual(R.getEdgeAttributes('2', '3'), {id: 'two'});
       });
 
       it('should produce the correct disjoint union of the given graphs with keyed edges.', function () {
