@@ -54,27 +54,11 @@ module.exports = function disjointUnion(G, H) {
   i = 0;
 
   G.forEachEdge(function (key, attr, source, target, _s, _t, undirected) {
-    copyEdge(
-      R,
-      undirected,
-      i++,
-      labelsG[source],
-      labelsG[target],
-      target,
-      attr
-    );
+    copyEdge(R, undirected, i++, labelsG[source], labelsG[target], attr);
   });
 
   H.forEachEdge(function (key, attr, source, target, _s, _t, undirected) {
-    copyEdge(
-      R,
-      undirected,
-      i++,
-      labelsH[source],
-      labelsH[target],
-      target,
-      attr
-    );
+    copyEdge(R, undirected, i++, labelsH[source], labelsH[target], attr);
   });
 
   return R;

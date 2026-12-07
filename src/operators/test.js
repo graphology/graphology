@@ -246,6 +246,26 @@ describe('graphology-operators', function () {
           ['2', '3']
         ]);
       });
+
+      it('should keep node & edge attributes.', function () {
+        var G = new Graph(),
+          H = new Graph();
+
+        G.addNode('1', {color: 'red'});
+        G.addNode('2');
+        H.addNode('1');
+        H.addNode('3', {color: 'blue'});
+
+        G.addEdge('1', '2', {weight: 2});
+        H.addEdge('1', '3', {weight: 3});
+
+        var R = disjointUnion(G, H);
+
+        assert.deepStrictEqual(R.getNodeAttributes('0'), {color: 'red'});
+        assert.deepStrictEqual(R.getNodeAttributes('3'), {color: 'blue'});
+        assert.deepStrictEqual(R.getEdgeAttributes('0', '1'), {weight: 2});
+        assert.deepStrictEqual(R.getEdgeAttributes('2', '3'), {weight: 3});
+      });
     });
   });
 
