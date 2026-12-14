@@ -13,6 +13,7 @@ npm install graphology-operators
 _Unary_
 
 - [subgraph](#subgraph)
+- [subgraphEdges](#subgraphedges)
 - [reverse](#reverse)
 
 _Binary_
@@ -53,6 +54,32 @@ _Arguments_
 
 - **graph** _Graph_: target graph.
 - **nodes** _array\|Set\|function_: either an array of nodes to keep, or a set of nodes to keep or a function taking a node's key and its attributes and tasked to filter the nodes to keep.
+
+### subgraphEdges
+
+Return a graph's subgraph containing the given edges and their extremities. Nodes with no kept incident edge are left out.
+
+```js
+import {subgraphEdges} from 'graphology-operators';
+// Alternatively, to load only the relevant code:
+import subgraphEdges from 'graphology-operators/subgraph-edges';
+
+// From an array of edges
+const sub = subgraphEdges(graph, ['John->Mary']);
+
+// From a set of edges
+const sub = subgraphEdges(graph, new Set(['John->Mary']));
+
+// From a filtering function
+const sub = subgraphEdges(graph, function (key, attr) {
+  return attr.weight > 2;
+});
+```
+
+_Arguments_
+
+- **graph** _Graph_: target graph.
+- **edges** _array\|Set\|function_: either an array of edges to keep, or a set of edges to keep or a function taking an edge's key, its attributes, its source, its target, their attributes and whether it is undirected, and tasked to filter the edges to keep.
 
 ### reverse
 

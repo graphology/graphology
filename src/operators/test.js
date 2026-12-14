@@ -14,6 +14,7 @@ var haveSameEdgesDeep = assertions.haveSameEdgesDeep;
 
 var reverse = require('./reverse.js');
 var subgraph = require('./subgraph');
+var subgraphEdges = require('./subgraph-edges.js');
 var union = require('./union.js');
 var disjointUnion = require('./disjoint-union.js');
 var toDirected = require('./to-directed.js');
@@ -143,6 +144,85 @@ describe('graphology-operators', function () {
         assert.strictEqual(sub.size, 1);
       });
     });
+    describe('subgraphEdges', function () {
+      it('should throw if given arguments are invalid.', function () {
+        assert.throws(function () {
+          subgraphEdges(null);
+        }, /valid/);
+
+        assert.throws(function () {
+          subgraphEdges(new Graph(), null);
+        }, /valid/);
+      });
+
+      it('should throw if given edges are not found in the graph.', function () {
+        assert.throws(function () {
+          subgraphEdges(new Graph(), ['test']);
+        }, /edge/);
+      });
+
+      it('should return a null graph if no edge is given.', function () {
+        var graph = new Graph();
+        graph.mergeEdge(1, 2);
+
+        function returnFalse() {
+          return false;
+        }
+
+        assert.strictEqual(subgraphEdges(graph, []).order, 0);
+        assert.strictEqual(subgraphEdges(graph, new Set()).order, 0);
+        assert.strictEqual(subgraphEdges(graph, returnFalse).order, 0);
+      });
+
+      it('should be possible to get a subgraph from an array of edges.', function () {
+        var graph = new Graph();
+        graph.addNode(0, {color: 'red'});
+        graph.mergeEdgeWithKey('0->1', 0, 1, {weight: 3});
+        graph.mergeEdgeWithKey('1->0', 1, 0);
+        graph.mergeEdgeWithKey('1->2', 1, 2);
+        graph.addNode(3);
+
+        var sub = subgraphEdges(graph, ['0->1']);
+
+        assert.deepStrictEqual(sub.nodes(), ['0', '1']);
+        assert.deepStrictEqual(sub.edges(), ['0->1']);
+        assert.strictEqual(sub.hasDirectedEdge(1, 0), false);
+        assert.deepStrictEqual(sub.getNodeAttributes(0), {color: 'red'});
+        assert.deepStrictEqual(sub.getEdgeAttributes('0->1'), {weight: 3});
+      });
+
+      it('should be possible to get a subgraph from a set of edges.', function () {
+        var graph = new Graph();
+        graph.mergeEdgeWithKey('0->1', 0, 1);
+        graph.mergeEdgeWithKey('1->2', 1, 2);
+        graph.addNode(3);
+
+        var sub = subgraphEdges(graph, new Set(['1->2']));
+
+        assert.deepStrictEqual(sub.nodes(), ['1', '2']);
+        assert.deepStrictEqual(sub.edges(), ['1->2']);
+      });
+
+      it('should be possible to get a subgraph from a filtering function.', function () {
+        var graph = new Graph();
+        graph.mergeEdgeWithKey('0->1', 0, 1, {weight: 1});
+        graph.mergeEdgeWithKey('1->2', 1, 2, {weight: 5});
+        graph.mergeUndirectedEdgeWithKey('2<->2', 2, 2, {weight: 9});
+        graph.addNode(3);
+
+        var sub = subgraphEdges(graph, function (key, attr) {
+          assert.deepStrictEqual(graph.getEdgeAttributes(key), attr);
+
+          return attr.weight > 2;
+        });
+
+        assert.deepStrictEqual(sub.nodes(), ['1', '2']);
+        assert.strictEqual(sub.size, 2);
+        assert.strictEqual(sub.hasEdge('2<->2'), true);
+        assert.strictEqual(sub.selfLoopCount, 1);
+      });
+    });
+
   });
 
   describe('binary', function () {

@@ -10,6 +10,7 @@
     "index.js",
     "reverse.js",
     "subgraph.js",
+    "subgraph-edges.js",
     "to-directed.js",
     "to-mixed.js",
     "to-multi.js",
