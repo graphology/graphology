@@ -357,8 +357,9 @@ function inferModel(elements) {
  * @param {XMLWriter} writer     - The writer to use.
  * @param {object}    model      - Model to write.
  * @param {string}    modelClass - Class of the model.
+ * @param {object}    titles     - Optional titles by attribute id.
  */
-function writeModel(writer, model, modelClass) {
+function writeModel(writer, model, modelClass, titles) {
   var name;
 
   if (!Object.keys(model).length) return;
@@ -369,7 +370,12 @@ function writeModel(writer, model, modelClass) {
   for (name in model) {
     writer.startElement('attribute');
     writer.writeAttribute('id', name);
-    writer.writeAttribute('title', name);
+    writer.writeAttribute(
+      'title',
+      titles && Object.prototype.hasOwnProperty.call(titles, name)
+        ? titles[name]
+        : name
+    );
     writer.writeAttribute('type', model[name]);
     writer.endElement();
   }
@@ -622,11 +628,13 @@ module.exports = function write(graph, options) {
 
   var nodeModel = inferModel(nodes);
 
-  writeModel(writer, nodeModel, 'node');
+  var titles = options.attributeTitles || {};
+
+  writeModel(writer, nodeModel, 'node', titles.node);
 
   var edgeModel = inferModel(edges);
 
-  writeModel(writer, edgeModel, 'edge');
+  writeModel(writer, edgeModel, 'edge', titles.edge);
 
   // Processing nodes
   writeElements(version, writer, 'node', nodeModel, nodes);

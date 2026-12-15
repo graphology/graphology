@@ -110,6 +110,20 @@ _Arguments_
   - **pedantic** _?boolean_ [`false`]: whether to output a stricter gexf file to make sure it can be validated using the most restrictive gexf xsd schemas. Note that the output may lose some graph attributes when doing so.
   - **version** _?string_ [`1.2`]: gexf version to emit. Should be one of `1.2` or `1.3`.
 
+### Attribute titles
+
+To keep display names separate from attribute keys, enable `preserveAttributeTitles` when parsing. This keeps even numeric IDs as string keys, so two attributes with the same title remain distinct. By default, the parser uses titles as keys for numeric IDs.
+
+```js
+var graph = gexf.parse(Graph, string, {preserveAttributeTitles: true});
+var titles = graph.getAttribute('gexfAttributeTitles');
+
+titles.node.population = 'Population (2020)';
+var xml = gexf.write(graph, {attributeTitles: titles});
+```
+
+The writer accepts a partial mapping such as `{node: {population: 'Population (2020)'}, edge: {km: 'Distance'}}`. Keys refer to attributes after formatting. The writer still infers types from values, uses the key as the default title and skips declarations without data.
+
 ### Notes
 
 Currently, `mutual` (a specific gexf type for edges that is seldom used in practice) edges are parsed as undirected ones rather than two directed ones because it could produce a key conflict. An option to deal differently with this may be added in the future if it becomes a problem.

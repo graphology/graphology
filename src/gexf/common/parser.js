@@ -90,9 +90,10 @@ function collectMeta(elements) {
  * Function used to extract the model from the right elements.
  *
  * @param  {Array<Node>} elements - Target DOM elements.
+ * @param  {object}  titles       - Optional destination for titles by id.
  * @return {array}                - The model & default attributes.
  */
-function extractModel(elements) {
+function extractModel(elements, titles) {
   var model = {};
   var defaults = {};
   var element;
@@ -103,17 +104,21 @@ function extractModel(elements) {
     element = elements[i];
     id = element.getAttribute('id') || element.getAttribute('for');
 
+    var title = element.getAttribute('title') || id;
+
+    if (titles) titles[id] = title;
+
     model[id] = {
       id: id,
       type: element.getAttribute('type') || 'string',
-      title: !isReallyNaN(+id) ? element.getAttribute('title') || id : id
+      key: titles || isReallyNaN(+id) ? id : title
     };
 
     // Default?
     defaultElement = element.getElementsByTagName('default')[0];
 
     if (defaultElement)
-      defaults[model[id].title] = parseValue(
+      defaults[model[id].key] = parseValue(
         model[id].type,
         defaultElement.textContent
       );
@@ -170,7 +175,7 @@ function collectAttributes(
         );
       }
     } else {
-      title = attr.title;
+      title = attr.key;
       type = attr.type;
     }
 
@@ -241,7 +246,6 @@ module.exports = function createParserFunction(DOMParser, Document) {
    */
 
   // TODO: option to map the data to the attributes for customization, nodeModel, edgeModel, nodeReducer, edgeReducer
-  // TODO: option to disable the model mapping heuristic
   return function parse(Graph, source, options) {
     options = options || {};
 
@@ -292,12 +296,17 @@ module.exports = function createParserFunction(DOMParser, Document) {
     if (DEFAULT_EDGE_TYPE === 'mutual') DEFAULT_EDGE_TYPE = 'undirected';
 
     // Computing models
-    result = extractModel(NODE_MODEL_ELEMENTS);
+    var titles =
+      options.preserveAttributeTitles === true
+        ? {node: Object.create(null), edge: Object.create(null)}
+        : null;
+
+    result = extractModel(NODE_MODEL_ELEMENTS, titles && titles.node);
 
     var NODE_MODEL = result[0];
     var NODE_DEFAULT_ATTRIBUTES = result[1];
 
-    result = extractModel(EDGE_MODEL_ELEMENTS);
+    result = extractModel(EDGE_MODEL_ELEMENTS, titles && titles.edge);
 
     var EDGE_MODEL = result[0];
     var EDGE_DEFAULT_ATTRIBUTES = result[1];
@@ -316,6 +325,8 @@ module.exports = function createParserFunction(DOMParser, Document) {
     var meta = collectMeta(META_ELEMENTS);
     var lastModifiedDate =
       META_ELEMENT && META_ELEMENT.getAttribute('lastmodifieddate');
+
+    if (titles) meta.gexfAttributeTitles = titles;
 
     graph.replaceAttributes(meta);
 

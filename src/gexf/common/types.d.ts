@@ -1,6 +1,7 @@
 import {Attributes} from 'graphology-types';
 
 export type GexfParserOptions = {
+  preserveAttributeTitles?: boolean;
   addMissingNodes?: boolean;
   allowUndeclaredAttributes?: boolean;
   respectInputGraphType?: boolean;
@@ -61,6 +62,10 @@ export type GexfWriterOptions<
   FormattedNodeAttributes extends Attributes = Attributes,
   FormattedEdgeAttributes extends Attributes = Attributes
 > = {
+  attributeTitles?: {
+    node?: Record<string, string>;
+    edge?: Record<string, string>;
+  };
   encoding?: string;
   pretty?: boolean;
   version?: GexfVersion;

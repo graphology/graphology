@@ -79,6 +79,69 @@ exports.testWriter = function (writer, parser) {
       }, /version/);
     });
 
+    ['1.2', '1.3'].forEach(function (version) {
+      it('should round-trip attribute titles in GEXF ' + version, function () {
+        var graph = new Graph();
+        graph.addNode('a', {code: 'X', count: 5});
+        graph.addNode('b');
+        graph.addEdge('a', 'b', {code: 42});
+
+        var xml = writer(graph, {
+          version: version,
+          attributeTitles: {
+            node: {code: 'Town & district', unused: 'Unused'},
+            edge: {code: 'Route'}
+          }
+        });
+
+        assert(!xml.includes('Unused'));
+        var options = {preserveAttributeTitles: true};
+        var parsed = parser(Graph, xml, options);
+        var titles = parsed.getAttribute('gexfAttributeTitles');
+
+        assert.strictEqual(titles.node.code, 'Town & district');
+        assert.strictEqual(titles.node.count, 'count');
+        assert.strictEqual(titles.edge.code, 'Route');
+        assert.strictEqual(parsed.getEdgeAttribute('a', 'b', 'code'), 42);
+
+        var output = writer(parsed, {
+          version: version,
+          attributeTitles: titles
+        });
+        assert(!output.includes('gexfAttributeTitles'));
+        var copy = parser(Graph, output, options);
+        assert.deepStrictEqual(
+          copy.getAttribute('gexfAttributeTitles'),
+          titles
+        );
+        assert.deepStrictEqual(copy.getNodeAttributes('a'), {
+          code: 'X',
+          count: 5
+        });
+      });
+    });
+
+    it('should keep numeric IDs distinct when titles coincide, including defaults.', function () {
+      var xml =
+        '<gexf version="1.2"><graph defaultedgetype="directed">' +
+        '<attributes class="node">' +
+        '<attribute id="0" title="Score" type="integer"><default>7</default></attribute>' +
+        '<attribute id="1" title="Score" type="integer"/>' +
+        '</attributes><nodes><node id="a"><attvalues>' +
+        '<attvalue for="1" value="9"/>' +
+        '</attvalues></node></nodes><edges/></graph></gexf>';
+
+      var legacy = parser(Graph, xml);
+      assert.deepStrictEqual(legacy.getNodeAttributes('a'), {Score: 9});
+      assert(!legacy.hasAttribute('gexfAttributeTitles'));
+
+      var graph = parser(Graph, xml, {preserveAttributeTitles: true});
+      assert.deepStrictEqual(graph.getNodeAttributes('a'), {0: 7, 1: 9});
+      var titles = graph.getAttribute('gexfAttributeTitles');
+      assert.strictEqual(titles.node[0], 'Score');
+      assert.strictEqual(titles.node[1], 'Score');
+    });
+
     writerDefinitions.forEach(function (definition) {
       if (definition.skip) return;
 
