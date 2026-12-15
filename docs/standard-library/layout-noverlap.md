@@ -31,6 +31,8 @@ npm install graphology-layout-noverlap
 
 Each node's starting position must be set before running the Noverlap anti-collision layout. Two attributes called `x` and `y` must therefore be defined for all the graph nodes.
 
+Set a node's `fixed` attribute to `true` to keep it in place. Other nodes can still move away from it. An overlap between two fixed nodes does not prevent convergence.
+
 ### Settings
 
 - **gridSize** <span class="code">?number</span> <span class="default">20</span>: number of grid cells horizontally and vertically subdivising the graph's space. This is used as an optimization scheme. Set it to `1` and you will have `O(n²)` time complexity, which can sometimes perform better with very few nodes.
@@ -59,7 +61,8 @@ const positions = noverlap(graph, {
   inputReducer: (key, attr) => ({
     x: store[key].x,
     y: store[key].y,
-    size: attr.size
+    size: attr.size,
+    fixed: attr.fixed
   }),
   outputReducer: (key, pos) => ({x: pos.x * 10, y: pos.y * 10})
 });

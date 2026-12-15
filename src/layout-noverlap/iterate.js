@@ -10,12 +10,13 @@
  */
 var NODE_X = 0,
   NODE_Y = 1,
-  NODE_SIZE = 2;
+  NODE_SIZE = 2,
+  NODE_FIXED = 3;
 
 /**
  * Constants.
  */
-var PPN = 3;
+var PPN = 4;
 
 /**
  * Helpers.
@@ -121,7 +122,7 @@ module.exports = function iterate(options, NodeMatrix) {
 
   var n1, n2, x1, x2, y1, y2, s1, s2, h;
 
-  var xDist, yDist, dist, collision;
+  var xDist, yDist, dist, collision, target, force;
 
   for (c = 0; c < gridLength; c++) {
     cell = grid[c];
@@ -151,17 +152,24 @@ module.exports = function iterate(options, NodeMatrix) {
         collision = dist < s1 * ratio + margin + (s2 * ratio + margin);
 
         if (collision) {
+          if (NodeMatrix[n2 + NODE_FIXED]) {
+            if (NodeMatrix[n1 + NODE_FIXED]) continue;
+
+            target = (n1 / PPN) | 0;
+            force = -(1 + s2);
+          } else {
+            target = (n2 / PPN) | 0;
+            force = 1 + s1;
+          }
           converged = false;
 
-          n2 = (n2 / PPN) | 0;
-
           if (dist > 0) {
-            deltaX[n2] += (xDist / dist) * (1 + s1);
-            deltaY[n2] += (yDist / dist) * (1 + s1);
+            deltaX[target] += (xDist / dist) * force;
+            deltaY[target] += (yDist / dist) * force;
           } else {
             // Nodes are on the exact same spot, we need to jitter a bit
-            deltaX[n2] += width * jitter();
-            deltaY[n2] += height * jitter();
+            deltaX[target] += width * jitter();
+            deltaY[target] += height * jitter();
           }
         }
       }

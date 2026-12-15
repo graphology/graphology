@@ -8,7 +8,7 @@
 /**
  * Constants.
  */
-var PPN = 3;
+var PPN = 4;
 
 /**
  * Function used to validate the given settings.
@@ -57,9 +57,10 @@ exports.validateSettings = function (settings) {
  *
  * @param  {Graph}        graph   - Target graph.
  * @param  {function}     reducer - Node reducer function.
+ * @param  {Map}          [fixedPositions] - Original positions of fixed nodes.
  * @return {Float32Array}         - The node matrix.
  */
-exports.graphToByteArray = function (graph, reducer) {
+exports.graphToByteArray = function (graph, reducer, fixedPositions) {
   var order = graph.order;
 
   var matrix = new Float32Array(order * PPN);
@@ -72,11 +73,22 @@ exports.graphToByteArray = function (graph, reducer) {
     matrix[j] = attr.x;
     matrix[j + 1] = attr.y;
     matrix[j + 2] = attr.size || 1;
+    matrix[j + 3] = attr.fixed ? 1 : 0;
+
+    // Keep the input precision of fixed coordinates when writing the layout back.
+    if (attr.fixed && fixedPositions)
+      fixedPositions.set(node, {x: attr.x, y: attr.y});
+
     j += PPN;
   });
 
   return matrix;
 };
+
+function readPosition(node, matrix, i, fixedPositions) {
+  var fixed = matrix[i + 3] && fixedPositions && fixedPositions.get(node);
+  return fixed ? {x: fixed.x, y: fixed.y} : {x: matrix[i], y: matrix[i + 1]};
+}
 
 /**
  * Function applying the layout back to the graph.
@@ -84,15 +96,18 @@ exports.graphToByteArray = function (graph, reducer) {
  * @param {Graph}        graph      - Target graph.
  * @param {Float32Array} NodeMatrix - Node matrix.
  * @param {function}     reducer    - Reducing function.
+ * @param {Map}          [fixedPositions] - Original positions of fixed nodes.
  */
-exports.assignLayoutChanges = function (graph, NodeMatrix, reducer) {
+exports.assignLayoutChanges = function (
+  graph,
+  NodeMatrix,
+  reducer,
+  fixedPositions
+) {
   var i = 0;
 
   graph.forEachNode(function (node) {
-    var pos = {
-      x: NodeMatrix[i],
-      y: NodeMatrix[i + 1]
-    };
+    var pos = readPosition(node, NodeMatrix, i, fixedPositions);
 
     if (typeof reducer === 'function') pos = reducer(node, pos);
 
@@ -108,18 +123,21 @@ exports.assignLayoutChanges = function (graph, NodeMatrix, reducer) {
  * @param  {Graph}        graph      - Target graph.
  * @param  {Float32Array} NodeMatrix - Node matrix.
  * @param  {function}     reducer    - Reducing function.
+ * @param  {Map}          [fixedPositions] - Original positions of fixed nodes.
  * @return {object}                  - Map to node positions.
  */
-exports.collectLayoutChanges = function (graph, NodeMatrix, reducer) {
+exports.collectLayoutChanges = function (
+  graph,
+  NodeMatrix,
+  reducer,
+  fixedPositions
+) {
   var positions = {};
 
   var i = 0;
 
   graph.forEachNode(function (node) {
-    var pos = {
-      x: NodeMatrix[i],
-      y: NodeMatrix[i + 1]
-    };
+    var pos = readPosition(node, NodeMatrix, i, fixedPositions);
 
     if (typeof reducer === 'function') pos = reducer(node, pos);
 

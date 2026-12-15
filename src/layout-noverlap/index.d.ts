@@ -2,7 +2,12 @@ import Graph from 'graphology-types';
 
 type LayoutMapping = {[key: string]: {x: number; y: number}};
 
-type NoverlapNodeAttributes = {x: number; y: number; size?: number};
+type NoverlapNodeAttributes = {
+  x: number;
+  y: number;
+  size?: number;
+  fixed?: boolean;
+};
 
 export type NoverlapNodeReducer = (
   key: string,
