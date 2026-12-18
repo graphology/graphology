@@ -85,20 +85,20 @@ function abstractBidirectionalDijkstra(graph, source, target, getEdgeWeight) {
   if (source === target) return [0, [source]];
 
   var distances = [{}, {}],
-    paths = [{}, {}],
+    parents = [{}, {}],
     fringe = [
       new Heap(DIJKSTRA_HEAP_COMPARATOR),
       new Heap(DIJKSTRA_HEAP_COMPARATOR)
     ],
     seen = [{}, {}];
 
-  paths[0][source] = [source];
-  paths[1][target] = [target];
+  parents[0][source] = null;
+  parents[1][target] = null;
 
   seen[0][source] = 0;
   seen[1][target] = 0;
 
-  var finalPath = [],
+  var meeting = null,
     finalDistance = Infinity;
 
   var count = 0,
@@ -129,7 +129,7 @@ function abstractBidirectionalDijkstra(graph, source, target, getEdgeWeight) {
     distances[dir][v] = d;
 
     // Shortest path is found?
-    if (v in distances[1 - dir]) return [finalDistance, finalPath];
+    if (v in distances[1 - dir]) break;
 
     edges = dir === 1 ? graph.inboundEdges(v) : graph.outboundEdges(v);
 
@@ -145,22 +145,29 @@ function abstractBidirectionalDijkstra(graph, source, target, getEdgeWeight) {
       } else if (!(u in seen[dir]) || cost < seen[dir][u]) {
         seen[dir][u] = cost;
         fringe[dir].push([cost, count++, u]);
-        paths[dir][u] = paths[dir][v].concat(u);
+        parents[dir][u] = v;
 
         if (u in seen[0] && u in seen[1]) {
           d = seen[0][u] + seen[1][u];
 
-          if (finalPath.length === 0 || finalDistance > d) {
+          if (meeting === null || finalDistance > d) {
             finalDistance = d;
-            finalPath = paths[0][u].concat(paths[1][u].slice(0, -1).reverse());
+            meeting = u;
           }
         }
       }
     }
   }
 
-  // No path was found
-  return [Infinity, null];
+  if (meeting === null) return [Infinity, null];
+
+  // Reconstruct only the best path. The two searches can settle a different node.
+  var path = [];
+  for (v = meeting; v !== null; v = parents[0][v]) path.push(v);
+  path.reverse();
+  for (v = parents[1][meeting]; v !== null; v = parents[1][v]) path.push(v);
+
+  return [finalDistance, path];
 }
 
 /**
