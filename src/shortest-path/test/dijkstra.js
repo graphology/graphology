@@ -46,6 +46,30 @@ describe('dijkstra', function () {
       assert.strictEqual(path, null);
     });
 
+    it('should keep the best route when both searches settle another node.', function () {
+      var route = new DirectedGraph();
+      route.mergeEdge('a', 'b', {weight: 3});
+      route.mergeEdge('b', 'c', {weight: 3});
+      route.mergeEdge('a', 'c', {weight: 5});
+
+      assert.deepStrictEqual(library.bidirectional(route, 'a', 'c'), ['a', 'c']);
+    });
+
+    it('should reconstruct a cheaper route through an empty node key.', function () {
+      var route = new DirectedGraph();
+      route.mergeEdge('a', 'd', {weight: 10});
+      route.mergeEdge('a', '', {weight: 1});
+      route.mergeEdge('', 'c', {weight: 1});
+      route.mergeEdge('c', 'd', {weight: 1});
+
+      assert.deepStrictEqual(library.bidirectional(route, 'a', 'd'), [
+        'a',
+        '',
+        'c',
+        'd'
+      ]);
+    });
+
     it('should work when weight is omitted.', function () {
       var otherGraph = new DirectedGraph();
 
