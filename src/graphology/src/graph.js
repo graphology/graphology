@@ -2336,25 +2336,32 @@ export default class Graph extends EventEmitter {
   }
 
   /**
-   * Method iterating over the graph's assymetric adjacency using the given callback.
+   * Method iterating over the graph's asymmetric adjacency using the given callback.
    *
    * @param  {function}  callback - Callback to use.
    */
-  forEachAssymetricAdjacencyEntry(callback) {
+  forEachAsymmetricAdjacencyEntry(callback) {
     if (typeof callback !== 'function')
       throw new InvalidArgumentsGraphError(
-        'Graph.forEachAssymetricAdjacencyEntry: expecting a callback.'
+        'Graph.forEachAsymmetricAdjacencyEntry: expecting a callback.'
       );
 
     forEachAdjacency(false, true, false, this, callback);
   }
-  forEachAssymetricAdjacencyEntryWithOrphans(callback) {
+  forEachAsymmetricAdjacencyEntryWithOrphans(callback) {
     if (typeof callback !== 'function')
       throw new InvalidArgumentsGraphError(
-        'Graph.forEachAssymetricAdjacencyEntryWithOrphans: expecting a callback.'
+        'Graph.forEachAsymmetricAdjacencyEntryWithOrphans: expecting a callback.'
       );
 
     forEachAdjacency(false, true, true, this, callback);
+  }
+
+  forEachAssymetricAdjacencyEntry(callback) {
+    this.forEachAsymmetricAdjacencyEntry(callback);
+  }
+  forEachAssymetricAdjacencyEntryWithOrphans(callback) {
+    this.forEachAsymmetricAdjacencyEntryWithOrphans(callback);
   }
 
   /**

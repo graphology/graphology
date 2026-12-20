@@ -19,6 +19,13 @@ graph.forEachNode((node, attr) => {
   console.log(node, attr);
 });
 
+graph.forEachAsymmetricAdjacencyEntry((source, target, sourceAttr) => {
+  console.log(source, target.toUpperCase(), sourceAttr.label);
+});
+graph.forEachAsymmetricAdjacencyEntryWithOrphans((source, target) => {
+  console.log(source, target && target.toUpperCase());
+});
+
 function listener({
   key,
   attributes

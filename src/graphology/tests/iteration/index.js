@@ -102,9 +102,9 @@ export default function iteration(Graph, checkers) {
         }
       },
 
-      '#.forEachAssymetricAdjacencyEntry': {
+      '#.forEachAsymmetricAdjacencyEntry': {
         'it should iterate over the relevant elements.': function () {
-          function test(multi) {
+          function test(multi, method) {
             const graph = new Graph({multi});
 
             graph.addNode('John', {hello: 'world'});
@@ -116,7 +116,7 @@ export default function iteration(Graph, checkers) {
 
             const edges = [];
 
-            graph.forEachAssymetricAdjacencyEntry(
+            graph[method](
               (
                 node,
                 neighbor,
@@ -146,7 +146,7 @@ export default function iteration(Graph, checkers) {
             let count = 0;
             let nulls = 0;
 
-            graph.forEachAssymetricAdjacencyEntryWithOrphans(
+            graph[method + 'WithOrphans'](
               (
                 node,
                 neighbor,
@@ -178,8 +178,13 @@ export default function iteration(Graph, checkers) {
             assert.strictEqual(nulls, 3);
           }
 
-          test(false);
-          test(true);
+          [
+            'forEachAsymmetricAdjacencyEntry',
+            'forEachAssymetricAdjacencyEntry'
+          ].forEach(method => {
+            test(false, method);
+            test(true, method);
+          });
         }
       }
     },

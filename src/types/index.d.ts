@@ -872,6 +872,10 @@ declare abstract class AbstractGraph<
   forEachAdjacencyEntry(
     callback: AdjacencyIterationCallback<NodeAttributes, EdgeAttributes>
   ): void;
+  forEachAsymmetricAdjacencyEntry(
+    callback: AdjacencyIterationCallback<NodeAttributes, EdgeAttributes>
+  ): void;
+  /** @deprecated Use forEachAsymmetricAdjacencyEntry instead. */
   forEachAssymetricAdjacencyEntry(
     callback: AdjacencyIterationCallback<NodeAttributes, EdgeAttributes>
   ): void;
@@ -881,6 +885,13 @@ declare abstract class AbstractGraph<
       EdgeAttributes
     >
   ): void;
+  forEachAsymmetricAdjacencyEntryWithOrphans(
+    callback: AdjacencyIterationCallbackWithOrphans<
+      NodeAttributes,
+      EdgeAttributes
+    >
+  ): void;
+  /** @deprecated Use forEachAsymmetricAdjacencyEntryWithOrphans instead. */
   forEachAssymetricAdjacencyEntryWithOrphans(
     callback: AdjacencyIterationCallbackWithOrphans<
       NodeAttributes,
