@@ -3,6 +3,7 @@
 ## 1.6.2 (provisional)
 
 - Fixing `disjointUnion` wrt edge attributes.
+- Evaluating the `subgraph` filter only once per node.
 
 ## 1.6.1
 

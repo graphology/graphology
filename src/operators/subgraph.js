@@ -14,46 +14,18 @@ module.exports = function subgraph(graph, nodes) {
 
   var S = graph.nullCopy();
 
-  var filterNode = nodes;
-
-  if (Array.isArray(nodes)) {
-    if (nodes.length === 0) return S;
-
-    nodes = new Set(nodes);
-  }
-
-  if (nodes instanceof Set) {
-    if (nodes.size === 0) return S;
-
-    filterNode = function (key) {
-      return nodes.has(key);
-    };
-
-    // Ensuring given keys are casted to string
-    var old = nodes;
-    nodes = new Set();
-
-    old.forEach(function (node) {
-      nodes.add('' + node);
-    });
-  }
-
-  if (typeof filterNode !== 'function')
-    throw new Error(
-      'graphology-operators/subgraph: invalid nodes. Expecting an array or a set or a filtering function.'
-    );
+  if (Array.isArray(nodes)) nodes = new Set(nodes);
 
   if (typeof nodes === 'function') {
     graph.forEachNode(function (key, attr) {
-      if (!filterNode(key, attr)) return;
-
-      copyNode(S, key, attr);
+      if (nodes(key, attr)) copyNode(S, key, attr);
     });
+  } else if (nodes instanceof Set) {
+    nodes.forEach(function (node) {
+      var key = '' + node;
 
-    // Early termination
-    if (S.order === 0) return S;
-  } else {
-    nodes.forEach(function (key) {
+      if (S.hasNode(key)) return;
+
       if (!graph.hasNode(key))
         throw new Error(
           'graphology-operators/subgraph: the "' +
@@ -63,20 +35,17 @@ module.exports = function subgraph(graph, nodes) {
 
       copyNode(S, key, graph.getNodeAttributes(key));
     });
+  } else {
+    throw new Error(
+      'graphology-operators/subgraph: invalid nodes. Expecting an array or a set or a filtering function.'
+    );
   }
 
-  graph.forEachEdge(function (
-    key,
-    attr,
-    source,
-    target,
-    sourceAttr,
-    targetAttr,
-    undirected
-  ) {
-    if (!filterNode(source, sourceAttr)) return;
+  if (S.order === 0) return S;
 
-    if (target !== source && !filterNode(target, targetAttr)) return;
+  graph.forEachEdge(function (key, attr, source, target, _sa, _ta, undirected) {
+    if (!S.hasNode(source)) return;
+    if (target !== source && !S.hasNode(target)) return;
 
     copyEdge(S, undirected, key, source, target, attr);
   });

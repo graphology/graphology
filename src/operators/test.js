@@ -122,6 +122,33 @@ describe('graphology-operators', function () {
         assert.strictEqual(sub.size, 1);
       });
 
+      it('should deduplicate node keys after casting them to strings.', function () {
+        var graph = new Graph();
+        graph.mergeEdge(0, 1);
+
+        var sub = subgraph(graph, [0, '0', 1, '1']);
+
+        assert.strictEqual(sub.order, 2);
+        assert.strictEqual(sub.size, 1);
+      });
+
+      it('should filter each node once and keep the edges between selected nodes.', function () {
+        var graph = new Graph();
+        addNodesFrom(graph, ['a', 'b', 'c']);
+        graph.addDirectedEdgeWithKey('ab', 'a', 'b');
+        graph.addUndirectedEdgeWithKey('aa', 'a', 'a');
+        graph.addDirectedEdgeWithKey('bc', 'b', 'c');
+
+        var calls = 0;
+        var sub = subgraph(graph, function () {
+          return ++calls <= 2;
+        });
+
+        assert.deepStrictEqual(sub.nodes(), ['a', 'b']);
+        assert.deepStrictEqual(sub.edges(), ['ab', 'aa']);
+        assert.strictEqual(calls, graph.order);
+      });
+
       it('should be possible to get a subgraph from a filtering function', function () {
         var graph = new Graph();
         mergeClique(graph, [0, 1, 2, 3]);
