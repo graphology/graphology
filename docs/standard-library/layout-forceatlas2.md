@@ -65,7 +65,7 @@ const positions = forceAtlas2(graph, {
 });
 
 // To directly assign the positions to the nodes:
-forceAtlas2.assign(graph);
+forceAtlas2.assign(graph, {iterations: 50});
 ```
 
 _Arguments_

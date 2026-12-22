@@ -204,7 +204,7 @@ These methods iterate over the graph's edges.
 **Examples**
 
 ```js
-const graph = new Graph();
+const graph = new MultiGraph();
 
 graph.mergeEdgeWithKey('T->R', 'Thomas', 'Rosaline');
 graph.mergeEdgeWithKey('T->E', 'Thomas', 'Emmett');
@@ -215,7 +215,7 @@ graph.mergeEdgeWithKey('J->D2', 'John', 'Daniel');
 
 // Using the array-returning methods:
 graph.edges();
->>> ['T->R', 'T->E', 'C->T', 'R->C']
+>>> ['T->R', 'T->E', 'C->T', 'R->C', 'J->D1', 'J->D2']
 
 graph.edges('Thomas');
 >>> ['T->R', 'T->E', 'C->T']
@@ -239,7 +239,7 @@ const weights = graph.mapEdges((edge, attr) => {
 });
 
 // Using the iterators
-for (const {edge, attributes, ...} of graph.edgeEntries()) {
+for (const {edge, attributes} of graph.edgeEntries()) {
   console.log(edge, attributes);
 }
 ```
@@ -592,12 +592,12 @@ graph.forEachNeighbor('Thomas', function(neighbor, attributes) {
 });
 
 // Using functional-style iteration method
-const neighborDegress = graph.mapNeighbors((neighbor) => {
+const neighborDegress = graph.mapNeighbors('Thomas', (neighbor) => {
   return graph.degree(neighbor);
 });
 
 // Using the iterators
-for (const {neighbor, attributes} of graph.neighborEntries()) {
+for (const {neighbor, attributes} of graph.neighborEntries('Thomas')) {
   console.log(neighbor, attributes);
 }
 ```

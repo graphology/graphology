@@ -100,12 +100,12 @@ import {inferMulti} from 'graphology-utils';
 import inferMulti from 'graphology-utils/infer-multi';
 
 const graph = new MultiGraph();
-graph.addEdge(1, 2);
+graph.mergeEdge(1, 2);
 
 inferMulti(graph);
 >>> false
 
-graph.addEdge(1, 2);
+graph.mergeEdge(1, 2);
 
 inferMulti(graph);
 >>> true
@@ -121,10 +121,10 @@ import {inferType} from 'graphology-utils';
 import inferType from 'graphology-utils/infer-type';
 
 const graph = new Graph();
-graph.addUndirectedEdge(1, 2);
+graph.mergeUndirectedEdge(1, 2);
 
 inferType(graph);
->>> 'directed'
+>>> 'undirected'
 ```
 
 ### #.mergeClique

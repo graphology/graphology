@@ -39,8 +39,8 @@ for (let i = 0; i < nodes.length; i++) {
 }
 
 // Ok, I guess...
-for (const [node, attr] of graph.nodeEntries()) {
-  console.log(node, attr);
+for (const {node, attributes} of graph.nodeEntries()) {
+  console.log(node, attributes);
 }
 
 // Fast 🚀

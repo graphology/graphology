@@ -10,16 +10,16 @@ npm install graphology-bipartite
 
 ## Usage
 
-- [isBypartiteBy](#isbypartiteby)
+- [isBipartiteBy](#isbipartiteby)
 
-### isBypartiteBy
+### isBipartiteBy
 
 Returns whether the given graph is bipartite according to the given partition scheme.
 
 ```js
-import {isBypartiteBy} from 'graphology-bipartite';
+import {isBipartiteBy} from 'graphology-bipartite';
 // Alternatively, to load only the relevant code:
-import isBypartiteBy from 'graphology-bipartite/is-bipartite-by';
+import isBipartiteBy from 'graphology-bipartite/is-bipartite-by';
 
 // Wrt some node attribute:
 isBipartiteBy(graph, 'category');

@@ -120,7 +120,7 @@ Will throw if the node is not found in the graph.
 *Example*
 
 ```js
-graph.addNodeFrom(['Timothy', 'Jack', 'Clarice', 'Martha']);
+['Timothy', 'Jack', 'Clarice', 'Martha'].forEach(node => graph.addNode(node));
 graph.addEdge('Timothy', 'Timothy');
 graph.addEdge('Timothy', 'Jack');
 graph.addEdge('Timothy', 'Clarice');
@@ -128,9 +128,9 @@ graph.addEdge('Martha', 'Timothy');
 
 graph.degreeWithoutSelfLoops('Timothy');
 >>> 3
-graph.inWithoutSelfLoops('Timothy');
+graph.inDegreeWithoutSelfLoops('Timothy');
 >>> 1
-graph.outWithoutSelfLoops('Timothy');
+graph.outDegreeWithoutSelfLoops('Timothy');
 >>> 2
 ```
 
@@ -155,7 +155,7 @@ Will throw if the node is not found in the graph.
 *Example*
 
 ```js
-graph.addNodeFrom(['Timothy', 'Jack', 'Clarice', 'Martha']);
+['Timothy', 'Jack', 'Clarice', 'Martha'].forEach(node => graph.addNode(node));
 graph.addEdge('Timothy', 'Jack');
 graph.addEdge('Timothy', 'Clarice');
 graph.addEdge('Martha', 'Timothy');
@@ -250,7 +250,7 @@ graph.addNode('Clarice');
 const edge = graph.addEdge('Clarice', 'Timothy');
 
 graph.extremities(edge);
->>> ['Timothy', 'Clarice']
+>>> ['Clarice', 'Timothy']
 ```
 
 *Arguments*

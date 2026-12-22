@@ -90,7 +90,7 @@ graph.setAttribute('name', 'My Beautiful Graph');
 graph.hasAttribute('name');
 >>> true
 
-graph.hasNodeAttribute('color');
+graph.hasAttribute('color');
 >>> false
 ```
 
@@ -707,7 +707,7 @@ const edge = graph.addEdge('Martha', 'Jack', {type: 'KNOWS', weight: 1});
 graph.replaceEdgeAttributes(edge, {type: 'LIKES', weight: 3});
 
 // Using the edge's source & target:
-graph.replaceEdgeAttributes('Martha', 'Jack', {type: 'LIKES', weight: 3}));
+graph.replaceEdgeAttributes('Martha', 'Jack', {type: 'LIKES', weight: 3});
 ```
 
 *Arguments*
@@ -740,7 +740,7 @@ const edge = graph.addEdge('Martha', 'Jack', {type: 'KNOWS'});
 graph.mergeEdgeAttributes(edge, {type: 'LIKES', weight: 3});
 
 // Using the edge's source & target:
-graph.mergeEdgeAttributes('Martha', 'Jack', {type: 'LIKES', weight: 3}));
+graph.mergeEdgeAttributes('Martha', 'Jack', {type: 'LIKES', weight: 3});
 ```
 
 *Arguments*
