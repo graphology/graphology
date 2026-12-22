@@ -319,7 +319,7 @@ This methods return a 4-tuple containing:
 const graph = new UndirectedGraph();
 
 // Since the edge does not exist, it will be added
-graph.updateEdgeWithKey('John', 'Martha', attr => {
+graph.updateEdge('John', 'Martha', attr => {
   return {
     ...attr,
     weight: (attr.weight || 0) + 1

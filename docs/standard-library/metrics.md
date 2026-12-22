@@ -81,12 +81,12 @@ import {
   multiMixedDensity,
   multiDirectedDensity,
   multiUndirectedDensity
-} from 'graphology-metric/graph/density';
+} from 'graphology-metrics/graph/density';
 
 const d = undirectedDensity(mixedGraph);
 
 // If you need to chose the kind of density dynamically
-import {abstractDensity} from 'graphology-metric/graph/density';
+import {abstractDensity} from 'graphology-metrics/graph/density';
 
 abstractDensity('directed', true, 10, 24);
 ```
@@ -200,7 +200,7 @@ _Arguments_
 Computes the simple size of a given graph, i.e. its number of edges if we consider the graph simple, even if it has multiple edges between pairs of nodes.
 
 ```js
-import {simpleSize} from 'graphology-metrics';
+import {simpleSize} from 'graphology-metrics/graph';
 // Alternatively, to load only the relevant code:
 import simpleSize from 'graphology-metrics/graph/simple-size';
 
@@ -221,7 +221,7 @@ Computes the weighted size, i.e. the sum of the graph's edges' weight, of the gi
 ```js
 import weightedSize from 'graphology-metrics/graph/weighted-size';
 
-const graph = new Graph();
+const graph = new MultiGraph();
 graph.mergeEdge(1, 2, {weight: 3});
 graph.mergeEdge(1, 2, {weight: 1});
 

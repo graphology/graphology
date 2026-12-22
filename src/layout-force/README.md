@@ -47,7 +47,7 @@ const positions = forceLayout(graph, {
 });
 
 // To directly assign the positions to the nodes:
-forceLayout.assign(graph);
+forceLayout.assign(graph, {maxIterations: 50});
 ```
 
 _Arguments_

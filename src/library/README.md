@@ -18,7 +18,7 @@ You can import packages using the documented examples of each package or thusly:
 // Importing a sub package
 import * as metrics from 'graphology-library/metrics';
 
-metrics.density(graph);
+metrics.graph.density(graph);
 
 // Importing parts of the library
 import {metrics, layout} from 'graphology-library';

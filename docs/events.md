@@ -208,7 +208,7 @@ graph.on('edgeAttributesUpdated', function({key, type}) {
 
 graph.setEdgeAttribute('T->R', 'type', 'KNOWS');
 // Will print:
-'Thomas', 'set'
+'T->R', 'set'
 ```
 
 *Payload*

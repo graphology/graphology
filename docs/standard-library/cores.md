@@ -43,7 +43,7 @@ Returns the core number for each node. The core number of a node is the largest 
 This implementation doesn't allow graphs with parallel edges or self loops.
 
 ```js
-import coreNumber from 'graphology-cores/coreNumber';
+import {coreNumber} from 'graphology-cores';
 
 // Return the core number for each node
 const numbers = coreNumber(graph);
@@ -65,7 +65,7 @@ _Arguments_
 Returns the maximal connected subgraph containing nodes with k degree or more. If k isn't provided, k is the highest core number present in the graph.
 
 ```js
-import kCore from 'graphology-cores/kCore';
+import {kCore} from 'graphology-cores';
 
 // Return the main k-core of the graph
 const core = kCore(graph);
@@ -85,7 +85,7 @@ _Arguments_
 Returns the k-shell subgraph. The k-shell subgraph is the maximal connected subgraph containing the nodes with k degree.
 
 ```js
-import kShell from 'graphology-cores/kShell';
+import {kShell} from 'graphology-cores';
 
 // Return the main k-shell of the graph
 const shell = kShell(graph);
@@ -105,7 +105,7 @@ _Arguments_
 Returns the k-crust subgraph. The k-crust subgraph is the maximal connected subgraph containing nodes with less than k degree.
 
 ```js
-import kCrust from 'graphology-cores/kCrust';
+import {kCrust} from 'graphology-cores';
 
 // Return the main k-crust of the graph
 const crust = kCrust(graph);
@@ -125,7 +125,7 @@ _Arguments_
 Returns the k-corona subgraph. The k-corona subgraph contains nodes in the k-core with exactly k neighbors in the k-core.
 
 ```js
-import kCorona from 'graphology-cores/kCorona';
+import {kCorona} from 'graphology-cores';
 
 // Return the main k-corona of the graph
 const corona = kCorona(graph);
@@ -147,7 +147,7 @@ Returns the k-truss subgraph. The k-truss subgraph contains at least three nodes
 K-Truss is not implemented for directed graphs and multigraphs.
 
 ```js
-import kTruss from 'graphology-cores/kTruss';
+import {kTruss} from 'graphology-cores';
 
 // Return the k-truss of the graph with k = 4
 const truss = kTruss(graph, 4);
@@ -165,7 +165,7 @@ Computes the onion decomposition of a given graph. Onion layers can't be calcula
 > Multi-scale structure and topological anomaly detection via a new network statistic: The onion decomposition L. Hébert-Dufresne, J. A. Grochow, and A. Allard Scientific Reports 6, 31708 (2016) [http://doi.org/10.1038/srep31708](http://doi.org/10.1038/srep31708)
 
 ```js
-import onionLayers from 'graphology-cores/onionLayers';
+import {onionLayers} from 'graphology-cores';
 
 // Return the onion layers for each node
 const onion = onionLayers(graph);

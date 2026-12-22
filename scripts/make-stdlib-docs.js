@@ -63,7 +63,7 @@ If you do so, here is how to access the required packages:
 // Importing a sub package
 import * as metrics from 'graphology-library/metrics';
 
-metrics.density(graph);
+metrics.graph.density(graph);
 
 // Importing select parts of the library
 import {metrics, layout} from 'graphology-library';

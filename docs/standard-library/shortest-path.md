@@ -182,7 +182,7 @@ const path = astar.bidirectional(
   graph,
   source,
   target,
-  (_, attr) => attr.importance
+  (_, attr) => attr.importance,
   (node, finalTarget) => euclideanDistance(points[node], points[finalTarget])
 );
 ```

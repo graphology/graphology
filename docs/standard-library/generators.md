@@ -278,7 +278,7 @@ Returns the Florentine families' graph.
 
 ```js
 import Graph from 'graphology';
-import {florentineFamilies} from 'graphology-generators/florentine-families';
+import {florentineFamilies} from 'graphology-generators/social';
 // Alternatively, if you only want to load relevant code
 import florentineFamilies from 'graphology-generators/social/florentine-families';
 
@@ -296,7 +296,7 @@ Returns [Zachary's karate club](https://en.wikipedia.org/wiki/Zachary%27s_karate
 
 ```js
 import Graph from 'graphology';
-import {karateClub} from 'graphology-generators/karate-club';
+import {karateClub} from 'graphology-generators/social';
 // Alternatively, if you only want to load relevant code
 import karateClub from 'graphology-generators/social/karate-club';
 
