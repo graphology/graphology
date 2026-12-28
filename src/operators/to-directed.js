@@ -42,10 +42,11 @@ module.exports = function toDirected(graph, options) {
       directedGraph.edge(target, source);
 
     if (existingOutEdge) {
-      directedGraph.replaceEdgeAttributes(
-        existingOutEdge,
-        mergeEdge(directedGraph.getEdgeAttributes(existingOutEdge), attr)
-      );
+      if (mergeEdge)
+        directedGraph.replaceEdgeAttributes(
+          existingOutEdge,
+          mergeEdge(directedGraph.getEdgeAttributes(existingOutEdge), attr)
+        );
     } else {
       copyEdge(directedGraph, false, null, source, target, attr);
     }
@@ -54,10 +55,11 @@ module.exports = function toDirected(graph, options) {
     if (source === target) return;
 
     if (existingInEdge) {
-      directedGraph.replaceEdgeAttributes(
-        existingInEdge,
-        mergeEdge(directedGraph.getEdgeAttributes(existingInEdge), attr)
-      );
+      if (mergeEdge)
+        directedGraph.replaceEdgeAttributes(
+          existingInEdge,
+          mergeEdge(directedGraph.getEdgeAttributes(existingInEdge), attr)
+        );
     } else {
       copyEdge(directedGraph, false, null, target, source, attr);
     }

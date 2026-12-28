@@ -351,6 +351,46 @@ describe('graphology-operators', function () {
         assert.deepStrictEqual(copy.getEdgeAttributes(2, 3), {weight: 30});
       });
 
+      it('should preserve directed edges when no merge function is given.', function () {
+        var graph = new Graph();
+
+        graph.mergeDirectedEdge(1, 2, {weight: 2});
+        graph.mergeUndirectedEdge(1, 2, {weight: 4});
+
+        var copy = toDirected(graph);
+
+        assert.strictEqual(copy.type, 'directed');
+        assert.strictEqual(copy.size, 2);
+        assert.strictEqual(copy.getEdgeAttribute(1, 2, 'weight'), 2);
+        assert.strictEqual(copy.getEdgeAttribute(2, 1, 'weight'), 4);
+      });
+
+      it('should preserve incoming directed edges when no merge function is given.', function () {
+        var graph = new Graph();
+
+        graph.mergeDirectedEdge(2, 1, {weight: 2});
+        graph.mergeUndirectedEdge(1, 2, {weight: 4});
+
+        var copy = toDirected(graph, {});
+
+        assert.strictEqual(copy.size, 2);
+        assert.strictEqual(copy.getEdgeAttribute(1, 2, 'weight'), 4);
+        assert.strictEqual(copy.getEdgeAttribute(2, 1, 'weight'), 2);
+      });
+
+      it('should preserve directed self-loops when no merge function is given.', function () {
+        var graph = new Graph();
+
+        graph.mergeDirectedEdge(1, 1, {weight: 2});
+        graph.mergeUndirectedEdge(1, 1, {weight: 4});
+
+        var copy = toDirected(graph);
+
+        assert.strictEqual(copy.size, 1);
+        assert.strictEqual(copy.selfLoopCount, 1);
+        assert.strictEqual(copy.getEdgeAttribute(1, 1, 'weight'), 2);
+      });
+
       it('should be possible to pass a `mergeEdge` function.', function () {
         var graph = new Graph();
 
