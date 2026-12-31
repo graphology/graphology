@@ -101,6 +101,27 @@ export default function serialization(Graph, checkers) {
         assert.deepStrictEqual(graph.edges(), other.edges());
       },
 
+      'it should explain which graph needs the multi option to import parallel edges.':
+        function () {
+          const source = new Graph({multi: true});
+          addNodesFrom(source, ['A', 'B']);
+          source.addEdgeWithKey('first', 'A', 'B');
+          source.addEdgeWithKey('second', 'A', 'B');
+
+          [source, source.export()].forEach(data => {
+            assert.throws(
+              () => new Graph().import(data),
+              error =>
+                error.name === 'UsageGraphError' &&
+                /destination graph.*multi: true/.test(error.message)
+            );
+
+            const destination = new Graph({multi: true});
+            destination.import(data);
+            assert.deepStrictEqual(destination.edges(), ['first', 'second']);
+          });
+        },
+
       'it should be possible to import a serialized graph.': function () {
         const graph = new Graph();
         graph.import({

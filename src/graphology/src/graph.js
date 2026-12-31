@@ -254,7 +254,7 @@ function addEdge(
       : typeof sourceData.out[target] !== 'undefined')
   ) {
     throw new UsageGraphError(
-      `Graph.${name}: an edge linking "${source}" to "${target}" already exists. If you really want to add multiple edges linking those nodes, you should create a multi graph by using the 'multi' option.`
+      `Graph.${name}: an edge linking "${source}" to "${target}" already exists. To keep parallel edges, create the destination graph with {multi: true}.`
     );
   }
 

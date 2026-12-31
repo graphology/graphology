@@ -82,7 +82,9 @@ graph.export();
 
 ## #.import
 
-Imports a whole serialized graph into the graph.
+Imports a serialized graph or another graph instance into the current graph.
+
+The destination keeps its own options. To preserve parallel edges, create the destination with `new Graph({multi: true})`, even if the graph being imported already has `multi: true`.
 
 *Example*
 
