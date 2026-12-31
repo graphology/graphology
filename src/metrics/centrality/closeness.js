@@ -17,7 +17,6 @@
  */
 var isGraph = require('graphology-utils/is-graph');
 var resolveDefaults = require('graphology-utils/defaults');
-var FixedDeque = require('mnemonist/fixed-deque');
 var SparseSet = require('mnemonist/sparse-set');
 var NeighborhoodIndex =
   require('graphology-indices/neighborhood').NeighborhoodIndex;
@@ -41,7 +40,7 @@ var DEFAULTS = {
  */
 function IndexedBFS(graph) {
   this.index = new NeighborhoodIndex(graph, 'inbound');
-  this.queue = new FixedDeque(Array, graph.order);
+  this.queue = new Uint32Array(graph.order);
   this.seen = new SparseSet(graph.order);
 }
 
@@ -51,39 +50,38 @@ IndexedBFS.prototype.fromNode = function (i) {
   var seen = this.seen;
 
   seen.clear();
-  queue.clear();
-
   seen.add(i);
-  queue.push([i, 0]);
+  queue[0] = i;
 
-  var item, n, d, j, l, neighbor;
-
+  var head = 0;
+  var tail = 1;
+  var depth = 0;
   var total = 0;
-  var count = 0;
+  var end, n, j, l, neighbor;
 
-  while (queue.size !== 0) {
-    item = queue.shift();
-    n = item[0];
-    d = item[1];
+  while (head < tail) {
+    // Nodes discovered while scanning this level are all one step farther.
+    end = tail;
 
-    if (d !== 0) {
-      total += d;
-      count += 1;
+    while (head < end) {
+      n = queue[head++];
+      l = index.starts[n + 1];
+
+      for (j = index.starts[n]; j < l; j++) {
+        neighbor = index.neighborhood[j];
+
+        if (seen.has(neighbor)) continue;
+
+        seen.add(neighbor);
+        queue[tail++] = neighbor;
+      }
     }
 
-    l = index.starts[n + 1];
-
-    for (j = index.starts[n]; j < l; j++) {
-      neighbor = index.neighborhood[j];
-
-      if (seen.has(neighbor)) continue;
-
-      seen.add(neighbor);
-      queue.push([neighbor, d + 1]);
-    }
+    depth++;
+    total += (tail - end) * depth;
   }
 
-  return [count, total];
+  return [tail - 1, total];
 };
 
 /**
