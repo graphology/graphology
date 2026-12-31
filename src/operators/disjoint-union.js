@@ -28,8 +28,10 @@ module.exports = function disjointUnion(G, H) {
   // TODO: in the spirit of this operator we should probably prefix something
   R.mergeAttributes(G.getAttributes());
 
-  var labelsG = {};
-  var labelsH = {};
+  // Null-prototype objects so that a "__proto__" node key is stored as a
+  // regular entry instead of mutating the object's prototype.
+  var labelsG = Object.create(null);
+  var labelsH = Object.create(null);
 
   var i = 0;
 
