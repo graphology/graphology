@@ -22,6 +22,16 @@ var classic = require('./classic'),
 
 describe('graphology-generators', function () {
   describe('classic', function () {
+    it('should also expose the classic generators from the package root.', function () {
+      var generators = require('./');
+
+      assert.strictEqual(generators.classic, classic);
+
+      Object.keys(classic).forEach(function (name) {
+        assert.strictEqual(generators[name], classic[name], name);
+      });
+    });
+
     describe('#.complete', function () {
       it('should throw if the provided constructor is invalid.', function () {
         assert.throws(function () {

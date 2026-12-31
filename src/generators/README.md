@@ -30,6 +30,12 @@ npm install graphology-generators
 
 ### Classic graphs
 
+The classic generators are also available directly from the package:
+
+```js
+import {complete, empty, ladder, path} from 'graphology-generators';
+```
+
 #### Complete
 
 Creates a [complete](https://en.wikipedia.org/wiki/Complete_graph) graph.
