@@ -249,6 +249,25 @@ describe('graphology-operators', function () {
           ['2', '3']
         ]);
       });
+
+      it('should handle "__proto__" node keys.', function () {
+        var G = new Graph(),
+          H = new Graph();
+
+        addNodesFrom(G, ['__proto__', 'a']);
+        addNodesFrom(H, ['__proto__']);
+
+        G.addEdge('__proto__', 'a');
+        H.addEdge('__proto__', '__proto__');
+
+        var R = disjointUnion(G, H);
+
+        assert.deepStrictEqual(R.nodes(), ['0', '1', '2']);
+        assert.deepStrictEqual(sortedEdgePairs(R), [
+          ['0', '1'],
+          ['2', '2']
+        ]);
+      });
     });
   });
 
