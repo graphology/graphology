@@ -22,6 +22,23 @@ describe('closeness centrality', function () {
     }, /graphology/);
   });
 
+  it('should count a shared predecessor once across unequal breadth-first levels.', function () {
+    var graph = new Graph.DirectedGraph();
+    graph.mergeEdge('a', 'b');
+    graph.mergeEdge('a', 'c');
+    graph.mergeEdge('b', 'd');
+    graph.mergeEdge('c', 'd');
+    graph.addNode('e');
+
+    assert.deepEqual(closenessCentrality(graph), {
+      a: 0,
+      b: 1,
+      c: 1,
+      d: 3 / 4,
+      e: 0
+    });
+  });
+
   it('should return the correct results with a directed path graph.', function () {
     var graph = path(Graph.DirectedGraph, 3);
     var reversed = reverse(graph);
