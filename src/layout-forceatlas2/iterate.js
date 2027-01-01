@@ -592,100 +592,46 @@ module.exports = function iterate(options, NodeMatrix, EdgeMatrix) {
 
   // 4) Attraction
   //---------------
-  coefficient =
-    1 * (options.outboundAttractionDistribution ? outboundAttCompensation : 1);
+  coefficient = options.outboundAttractionDistribution
+    ? outboundAttCompensation
+    : 1;
 
-  // TODO: simplify distance
-  // TODO: coefficient is always used as -c --> optimize?
   for (e = 0; e < size; e += PPE) {
     n1 = EdgeMatrix[e + EDGE_SOURCE];
     n2 = EdgeMatrix[e + EDGE_TARGET];
     w = EdgeMatrix[e + EDGE_WEIGHT];
 
-    // Edge weight influence
-    ewc = Math.pow(w, options.edgeWeightInfluence);
-
-    // Common measures
     xDist = NodeMatrix[n1 + NODE_X] - NodeMatrix[n2 + NODE_X];
     yDist = NodeMatrix[n1 + NODE_Y] - NodeMatrix[n2 + NODE_Y];
 
-    // Applying attraction to nodes
-    if (adjustSizes === true) {
-      distance =
-        Math.sqrt(xDist * xDist + yDist * yDist) -
-        NodeMatrix[n1 + NODE_SIZE] -
-        NodeMatrix[n2 + NODE_SIZE];
+    // Linear attraction needs only the displacement, unless sizes are adjusted.
+    if (adjustSizes || options.linLogMode) {
+      distance = Math.sqrt(xDist * xDist + yDist * yDist);
 
-      if (options.linLogMode) {
-        if (options.outboundAttractionDistribution) {
-          //-- LinLog Degree Distributed Anti-collision Attraction
-          if (distance > 0) {
-            factor =
-              (-coefficient * ewc * Math.log(1 + distance)) /
-              distance /
-              NodeMatrix[n1 + NODE_MASS];
-          }
-        } else {
-          //-- LinLog Anti-collision Attraction
-          if (distance > 0) {
-            factor = (-coefficient * ewc * Math.log(1 + distance)) / distance;
-          }
-        }
-      } else {
-        if (options.outboundAttractionDistribution) {
-          //-- Linear Degree Distributed Anti-collision Attraction
-          if (distance > 0) {
-            factor = (-coefficient * ewc) / NodeMatrix[n1 + NODE_MASS];
-          }
-        } else {
-          //-- Linear Anti-collision Attraction
-          if (distance > 0) {
-            factor = -coefficient * ewc;
-          }
-        }
-      }
-    } else {
-      distance = Math.sqrt(Math.pow(xDist, 2) + Math.pow(yDist, 2));
+      if (adjustSizes)
+        distance =
+          distance - NodeMatrix[n1 + NODE_SIZE] - NodeMatrix[n2 + NODE_SIZE];
 
-      if (options.linLogMode) {
-        if (options.outboundAttractionDistribution) {
-          //-- LinLog Degree Distributed Attraction
-          if (distance > 0) {
-            factor =
-              (-coefficient * ewc * Math.log(1 + distance)) /
-              distance /
-              NodeMatrix[n1 + NODE_MASS];
-          }
-        } else {
-          //-- LinLog Attraction
-          if (distance > 0)
-            factor = (-coefficient * ewc * Math.log(1 + distance)) / distance;
-        }
-      } else {
-        if (options.outboundAttractionDistribution) {
-          //-- Linear Attraction Mass Distributed
-          // NOTE: Distance is set to 1 to override next condition
-          distance = 1;
-          factor = (-coefficient * ewc) / NodeMatrix[n1 + NODE_MASS];
-        } else {
-          //-- Linear Attraction
-          // NOTE: Distance is set to 1 to override next condition
-          distance = 1;
-          factor = -coefficient * ewc;
-        }
-      }
+      if (!(distance > 0)) continue;
     }
 
-    // Updating nodes' dx and dy
-    // TODO: if condition or factor = 1?
-    if (distance > 0) {
-      // Updating nodes' dx and dy
-      NodeMatrix[n1 + NODE_DX] += xDist * factor;
-      NodeMatrix[n1 + NODE_DY] += yDist * factor;
+    ewc =
+      options.edgeWeightInfluence === 1
+        ? w
+        : Math.pow(w, options.edgeWeightInfluence);
+    factor = -coefficient * ewc;
 
-      NodeMatrix[n2 + NODE_DX] -= xDist * factor;
-      NodeMatrix[n2 + NODE_DY] -= yDist * factor;
-    }
+    if (options.linLogMode)
+      factor = (factor * Math.log(1 + distance)) / distance;
+
+    if (options.outboundAttractionDistribution)
+      factor /= NodeMatrix[n1 + NODE_MASS];
+
+    NodeMatrix[n1 + NODE_DX] += xDist * factor;
+    NodeMatrix[n1 + NODE_DY] += yDist * factor;
+
+    NodeMatrix[n2 + NODE_DX] -= xDist * factor;
+    NodeMatrix[n2 + NODE_DY] -= yDist * factor;
   }
 
   // 5) Apply Forces

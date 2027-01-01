@@ -73,6 +73,59 @@ describe('graphology-layout-forceatlas2', function () {
           [0, 10, 1, 10, 20, 1]
         );
       });
+
+      it('should count loops twice in mass but omit inactive attractions', function () {
+        var graph = new Graph({multi: true});
+        graph.addNode('a');
+        graph.addNode('b');
+        graph.addEdge('a', 'a', {weight: 2});
+        graph.addEdge('a', 'b', {weight: 0});
+        graph.addUndirectedEdge('b', 'b', {weight: 3});
+        graph.addEdge('a', 'b', {weight: 4});
+
+        var calls = 0;
+        function weight(_, attr) {
+          calls++;
+          return attr.weight;
+        }
+
+        var matrices = helpers.graphToByteArrays(graph, weight, 1);
+        assert.strictEqual(calls, graph.size);
+        assert.strictEqual(matrices.nodes[6], 9);
+        assert.strictEqual(matrices.nodes[16], 11);
+        assert.deepStrictEqual(Array.from(matrices.edges), [0, 10, 4]);
+
+        // A zero weight still attracts when raised to the power zero.
+        matrices = helpers.graphToByteArrays(graph, weight, 0);
+        assert.deepStrictEqual(
+          Array.from(matrices.edges),
+          [0, 10, 0, 0, 10, 4]
+        );
+      });
+
+      it('should retain edges when attraction can be non-finite', function () {
+        var graph = new Graph();
+        graph.addNode('a');
+        graph.addNode('b');
+        graph.addEdge('a', 'b', {weight: 0});
+        graph.addEdge('b', 'b', {weight: -0.5});
+
+        function weight(_, attr) {
+          return attr.weight;
+        }
+
+        // The loop cancels the mass of b for outbound distribution.
+        var matrices = helpers.graphToByteArrays(graph, weight, 1);
+        assert.strictEqual(matrices.nodes[16], 0);
+        assert.deepStrictEqual(
+          Array.from(matrices.edges),
+          [0, 10, 0, 10, 10, -0.5]
+        );
+
+        graph.dropEdge('b', 'b');
+        matrices = helpers.graphToByteArrays(graph, weight, -1);
+        assert.deepStrictEqual(Array.from(matrices.edges), [0, 10, 0]);
+      });
     });
 
     describe('#.collectLayoutChanges', function () {

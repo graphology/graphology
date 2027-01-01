@@ -136,7 +136,8 @@ FA2LayoutSupervisor.prototype.askForIterations = function (withEdges) {
   var buffers = [matrices.nodes.buffer];
 
   if (withEdges) {
-    payload.edges = matrices.edges.buffer;
+    // Transfer the view so the worker sees only the active prefix.
+    payload.edges = matrices.edges;
     buffers.push(matrices.edges.buffer);
   }
 
@@ -159,7 +160,11 @@ FA2LayoutSupervisor.prototype.start = function () {
   if (this.running) return this;
 
   // Building matrices
-  this.matrices = helpers.graphToByteArrays(this.graph, this.getEdgeWeight);
+  this.matrices = helpers.graphToByteArrays(
+    this.graph,
+    this.getEdgeWeight,
+    this.settings.edgeWeightInfluence
+  );
 
   this.running = true;
   this.askForIterations(true);
