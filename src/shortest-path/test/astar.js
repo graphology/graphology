@@ -49,6 +49,18 @@ describe('astar', function () {
       assert.strictEqual(path, null);
     });
 
+    it('should coerce the source and target to string keys.', function () {
+      var directed = new DirectedGraph();
+      var path = ['0', '1', '2'];
+
+      directed.mergeEdge(0, 1);
+      directed.mergeEdge(1, 2);
+
+      assert.deepStrictEqual(library.bidirectional(directed, 0, '2'), path);
+      assert.deepStrictEqual(library.bidirectional(directed, '0', 2), path);
+      assert.deepStrictEqual(library.bidirectional(directed, 0, 0), ['0']);
+    });
+
     it('should work when weight is omitted.', function () {
       var otherGraph = new DirectedGraph();
 

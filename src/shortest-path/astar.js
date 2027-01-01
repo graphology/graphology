@@ -46,6 +46,9 @@ function bidirectionalAstar(
   heuristic,
   options
 ) {
+  source = '' + source;
+  target = '' + target;
+
   // Sanity checks
   if (!isGraph(graph))
     throw new Error(
