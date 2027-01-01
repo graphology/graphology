@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (provisional)
+
+- Fixing `astar.bidirectional` with numeric node keys.
+
 ## 2.1.0
 
 - Adding `astar` (@dkniffin).
