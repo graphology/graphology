@@ -21,7 +21,7 @@ module.exports = function worker() {
 
     NODES = new Float32Array(data.nodes);
 
-    if (data.edges) EDGES = new Float32Array(data.edges);
+    if (data.edges) EDGES = data.edges;
 
     // Running the iteration
     for (var i = 0; i < iterations; i++) iterate(data.settings, NODES, EDGES);

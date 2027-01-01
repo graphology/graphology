@@ -61,7 +61,11 @@ function abstractSynchronousLayout(assign, graph, params) {
     );
 
   // Building matrices
-  var matrices = helpers.graphToByteArrays(graph, getEdgeWeight);
+  var matrices = helpers.graphToByteArrays(
+    graph,
+    getEdgeWeight,
+    iterations > 1 ? settings.edgeWeightInfluence : undefined
+  );
 
   var i;
 

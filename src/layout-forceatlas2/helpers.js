@@ -110,11 +110,16 @@ exports.validateSettings = function (settings) {
 /**
  * Function generating a flat matrix for both nodes & edges of the given graph.
  *
- * @param  {Graph}    graph         - Target graph.
- * @param  {function} getEdgeWeight - Edge weight getter function.
- * @return {object}                 - Both matrices.
+ * @param  {Graph}    graph                 - Target graph.
+ * @param  {function} getEdgeWeight         - Edge weight getter function.
+ * @param  {number}   [edgeWeightInfluence] - Compact edges for repeated attraction.
+ * @return {object}                         - Both matrices.
  */
-exports.graphToByteArrays = function (graph, getEdgeWeight) {
+exports.graphToByteArrays = function (
+  graph,
+  getEdgeWeight,
+  edgeWeightInfluence
+) {
   var order = graph.order;
   var size = graph.size;
   var index = {};
@@ -145,6 +150,12 @@ exports.graphToByteArrays = function (graph, getEdgeWeight) {
     j += PPN;
   });
 
+  // Keep the full matrix when raising weights to a power can overflow
+  // or when signed weights could cancel out a node's mass.
+  var compact = edgeWeightInfluence >= 0 && edgeWeightInfluence <= 1;
+  var ignoreZero = edgeWeightInfluence > 0;
+  var firstInactive = -1;
+
   // Iterate through edges
   j = 0;
   graph.forEachEdge(function (edge, attr, source, target, sa, ta, u) {
@@ -161,8 +172,33 @@ exports.graphToByteArrays = function (graph, getEdgeWeight) {
     EdgeMatrix[j] = sj;
     EdgeMatrix[j + 1] = tj;
     EdgeMatrix[j + 2] = weight;
+
+    if (compact) {
+      // Use the same float32 weight as the attraction pass.
+      weight = EdgeMatrix[j + 2];
+      if (weight < 0 || !Number.isFinite(weight)) compact = false;
+      if (firstInactive < 0 && (sj === tj || (ignoreZero && weight === 0)))
+        firstInactive = j;
+    }
     j += PPE;
   });
+
+  // Loops count twice in node mass but do not pull. Zero weights can
+  // still attract with exponent zero. Keep active edges in input order.
+  if (compact && firstInactive >= 0) {
+    j = firstInactive;
+    for (var i = j + PPE; i < EdgeMatrix.length; i += PPE) {
+      if (EdgeMatrix[i] === EdgeMatrix[i + 1]) continue;
+      if (ignoreZero && EdgeMatrix[i + 2] === 0) continue;
+
+      EdgeMatrix[j] = EdgeMatrix[i];
+      EdgeMatrix[j + 1] = EdgeMatrix[i + 1];
+      EdgeMatrix[j + 2] = EdgeMatrix[i + 2];
+      j += PPE;
+    }
+
+    EdgeMatrix = EdgeMatrix.subarray(0, j);
+  }
 
   return {
     nodes: NodeMatrix,
