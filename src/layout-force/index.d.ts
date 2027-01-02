@@ -1,7 +1,8 @@
 import Graph, {
   Attributes,
   NodePredicate,
-  EdgePredicate
+  EdgePredicate,
+  EdgeMapper
 } from 'graphology-types';
 
 type LayoutMapping = {[key: string]: {x: number; y: number}};
@@ -23,6 +24,10 @@ export type ForceLayoutParameters<
   isNodeFixed?: string | NodePredicate<NodeAttributes>;
   shouldSkipNode?: NodePredicate<NodeAttributes>;
   shouldSkipEdge?: EdgePredicate<EdgeAttributes>;
+  getEdgeWeight?:
+    | keyof EdgeAttributes
+    | EdgeMapper<number, NodeAttributes, EdgeAttributes>
+    | null;
   maxIterations?: number;
   settings?: ForceLayoutSettings;
 };
