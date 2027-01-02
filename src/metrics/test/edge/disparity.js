@@ -7,6 +7,7 @@ var Graph = require('graphology');
 var complete = require('graphology-generators/classic/complete');
 var disparity = require('../../edge/disparity');
 
+var DirectedGraph = Graph.DirectedGraph;
 var UndirectedGraph = Graph.UndirectedGraph;
 
 describe('disparity', function () {
@@ -60,6 +61,104 @@ describe('disparity', function () {
       '1,3': 0.9272976680384089,
       '1,4': 0.5,
       '2,4': 0.5
+    });
+  });
+
+  it('should use the outgoing and incoming weights and degrees of directed edges.', function () {
+    var graph = new DirectedGraph();
+
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {weight: 3});
+    graph.mergeDirectedEdge('a', 'c', {weight: 9});
+    graph.mergeDirectedEdge('d', 'b', {weight: 1});
+    graph.mergeDirectedEdge('e', 'b', {weight: 2});
+
+    // The two endpoint scores are 3/4 and (1 - 3/6)^2.
+    assert.strictEqual(disparity(graph).ab, 0.25);
+
+    graph.mergeDirectedEdge('f', 'a', {weight: 100});
+    graph.mergeDirectedEdge('b', 'g', {weight: 100});
+
+    // Oppositely directed edges must not affect this score.
+    assert.strictEqual(disparity(graph).ab, 0.25);
+  });
+
+  it('should infer direction when a mixed graph contains only directed edges.', function () {
+    var graph = new Graph();
+
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {weight: 3});
+    graph.mergeDirectedEdge('a', 'c', {weight: 1});
+    graph.mergeDirectedEdge('d', 'b', {weight: 1});
+    graph.mergeDirectedEdge('d', 'a', {weight: 100});
+    graph.mergeDirectedEdge('b', 'e', {weight: 100});
+
+    assert.strictEqual(disparity(graph).ab, 0.25);
+  });
+
+  it('should use the other endpoint when one directional degree is one.', function () {
+    var graph = new DirectedGraph();
+
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {weight: 1});
+    graph.mergeDirectedEdge('x', 'a', {weight: 100});
+    graph.mergeDirectedEdge('d', 'b', {weight: 3});
+    graph.mergeDirectedEdge('b', 'y', {weight: 100});
+
+    assert.strictEqual(disparity(graph).ab, 0.75);
+
+    graph = new DirectedGraph();
+
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {weight: 1});
+    graph.mergeDirectedEdge('a', 'c', {weight: 3});
+    graph.mergeDirectedEdge('x', 'a', {weight: 100});
+    graph.mergeDirectedEdge('b', 'y', {weight: 100});
+
+    assert.strictEqual(disparity(graph).ab, 0.75);
+  });
+
+  it('should retain the neutral score when both directional degrees are one.', function () {
+    var graph = new DirectedGraph();
+
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {weight: 1});
+    graph.mergeDirectedEdge('x', 'a', {weight: 10});
+    graph.mergeDirectedEdge('b', 'y', {weight: 20});
+
+    assert.strictEqual(disparity(graph).ab, 1);
+  });
+
+  it('should count a directed self-loop once for each direction.', function () {
+    var graph = new DirectedGraph();
+
+    graph.mergeDirectedEdgeWithKey('loop', 'a', 'a', {weight: 2});
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {weight: 1});
+    graph.mergeDirectedEdgeWithKey('ca', 'c', 'a', {weight: 1});
+
+    assert.deepStrictEqual(disparity(graph), {
+      loop: 1 - 2 / 3,
+      ab: 1 - 1 / 3,
+      ca: 1 - 1 / 3
+    });
+  });
+
+  it('should support custom edge weights and assignment for directed graphs.', function () {
+    var graph = new DirectedGraph();
+
+    graph.mergeDirectedEdgeWithKey('ab', 'a', 'b', {importance: 1});
+    graph.mergeDirectedEdge('a', 'c', {importance: 3});
+    graph.mergeDirectedEdge('x', 'a', {importance: 100});
+    graph.mergeDirectedEdge('b', 'y', {importance: 100});
+
+    var disparities = disparity(graph, {getEdgeWeight: 'importance'});
+
+    assert.strictEqual(disparities.ab, 0.75);
+
+    disparity.assign(graph, {
+      getEdgeWeight: function (edge, attr) {
+        return attr.importance;
+      },
+      edgeDisparityAttribute: 'score'
+    });
+
+    graph.forEachEdge(function (edge, attr) {
+      assert.strictEqual(attr.score, disparities[edge]);
     });
   });
 });
