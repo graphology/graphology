@@ -298,6 +298,8 @@ Function computing a score for each edge which is necessary to apply a "disparit
 
 Note that this metric requires a weighted graph or will return a useless result.
 
+For a directed edge, the score is the minimum of the significance scores based on the source node's outgoing edges and the target node's incoming edges, respectively. For an undirected edge, both endpoints consider all incident edges. A directional degree of one contributes a neutral score of one. This metric returns scores rather than constructing the filtered backbone.
+
 Beware, the results must be interpreted thusly: a lower score means a more relevant edge, as is intuited in the paper's formulae. This means you can prune edges that have a score greater than a given threshold, as a statistical test. Some other implementations might differ in that they offer the opposite intuition (i.e. greater score = more relevant edge).
 
 ```js

@@ -29,10 +29,10 @@
  * implementation at least, a low score for an edge means a high relevance and
  * increases its chances to be kept in the backbone.
  *
- * Note that this algorithm has no proper definition for directed graphs and
- * is only useful if edges have varying weights. This said, it could be
- * possible to compute the disparity score only based on edge direction, if
- * we drop the min part.
+ * For directed graphs, the same formula uses the source's outgoing degree
+ * and strength and the target's incoming degree and strength, as described
+ * in the paper's Supporting Information (equations 15 and 16). The score
+ * is only useful if edges have varying weights.
  *
  * [Article]:
  * Serrano, M. Ángeles, Marián Boguná, and Alessandro Vespignani. "Extracting
@@ -65,7 +65,9 @@ function abstractDisparity(assign, graph, options) {
       'graphology-metrics/edge/disparity: the given graph is not a valid graphology instance.'
     );
 
-  if (graph.multi || inferType(graph) === 'mixed')
+  var type = inferType(graph);
+
+  if (graph.multi || type === 'mixed')
     throw new Error(
       'graphology-metrics/edge/disparity: not defined for multi nor mixed graphs.'
     );
@@ -74,18 +76,22 @@ function abstractDisparity(assign, graph, options) {
 
   var getEdgeWeight = createEdgeWeightGetter(options.getEdgeWeight).fromEntry;
 
-  // Computing node weighted degrees
-  var weightedDegrees = {};
+  // Computing node weighted degrees (separately for directed graphs)
+  var directed = type === 'directed';
+  var sourceWeightedDegrees = {};
+  var targetWeightedDegrees = directed ? {} : sourceWeightedDegrees;
 
   graph.forEachNode(function (node) {
-    weightedDegrees[node] = 0;
+    sourceWeightedDegrees[node] = 0;
+
+    if (directed) targetWeightedDegrees[node] = 0;
   });
 
   graph.forEachEdge(function (edge, attr, source, target, sa, ta, undirected) {
     var weight = getEdgeWeight(edge, attr, source, target, sa, ta, undirected);
 
-    weightedDegrees[source] += weight;
-    weightedDegrees[target] += weight;
+    sourceWeightedDegrees[source] += weight;
+    targetWeightedDegrees[target] += weight;
   });
 
   // Computing edge disparity
@@ -106,12 +112,14 @@ function abstractDisparity(assign, graph, options) {
 
     if (previous !== source) {
       previous = source;
-      previousDegree = graph.degree(source);
-      previousWeightedDegree = weightedDegrees[source];
+      previousDegree = directed
+        ? graph.outDegree(source)
+        : graph.degree(source);
+      previousWeightedDegree = sourceWeightedDegrees[source];
     }
 
-    var targetDegree = graph.degree(target);
-    var targetWeightedDegree = weightedDegrees[target];
+    var targetDegree = directed ? graph.inDegree(target) : graph.degree(target);
+    var targetWeightedDegree = targetWeightedDegrees[target];
 
     var normalizedWeightPerSource = weight / previousWeightedDegree;
     var normalizedWeightPerTarget = weight / targetWeightedDegree;
