@@ -59,12 +59,13 @@ _Arguments_
   - **isNodeFixed** _?string\|function_ [`fixed`]: name of the `fixed` attribute for nodes or a function getting a node entry (key, attributes) and returning whether the node is fixed.
   - **shouldSkipNode** _?function_: function returning whether the layout computations should skip this node.
   - **shouldSkipEdge** _?function_: function returning whether the layout computations should skip this edge.
+  - **getEdgeWeight** _?string\|function\|null_ [`null`]: optional edge weight attribute name (e.g. `getEdgeWeight: 'weight'`) or getter function receiving an edge entry (key, attributes, source, target, source attributes, target attributes, undirected). Omit it or pass `null` for the existing unweighted behavior. Finite weights scale only attraction: zero disables the edge's attraction, and negative weights reverse it. Missing values, non-numbers, `NaN`, and `±Infinity` are treated as weight 1.
   - **maxIterations** _?number_ [`500`]: maximum number of iterations to perform before stopping. Note that the algorithm will also stop as soon as converged.
   - **settings** _?object_: the layout's settings (see [#settings](#settings)).
 
 ### Supervisor
 
-Layout supervisor relying on [`window.requestAnimationFrame`](https://developer.mozilla.org/fr/docs/Web/API/Window/requestAnimationFrame) to run the layout live without hampering the UI thread.
+Layout supervisor relying on [`window.requestAnimationFrame`](https://developer.mozilla.org/fr/docs/Web/API/Window/requestAnimationFrame) to run the layout live without hampering the UI thread. The same `getEdgeWeight` option can be used with the supervisor; it reads the weight of each eligible edge in every frame when attraction is enabled.
 
 _Example_
 

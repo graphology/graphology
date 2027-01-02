@@ -6,7 +6,8 @@
  */
 const {
   createNodeValueGetter,
-  createEdgeValueGetter
+  createEdgeValueGetter,
+  createEdgeWeightGetter
 } = require('graphology-utils/getters');
 
 // const EPSILON = -Infinity;
@@ -24,6 +25,12 @@ module.exports = function iterate(graph, nodeStates, params) {
   isNodeFixed = createNodeValueGetter(isNodeFixed);
   shouldSkipNode = createNodeValueGetter(shouldSkipNode, false);
   shouldSkipEdge = createEdgeValueGetter(shouldSkipEdge, false);
+
+  const getEdgeWeight =
+    typeof params.getEdgeWeight === 'string' ||
+    typeof params.getEdgeWeight === 'function'
+      ? createEdgeWeightGetter(params.getEdgeWeight).fromEntry
+      : null;
 
   const nodes = graph.filterNodes((n, attr) => {
     return !shouldSkipNode.fromEntry(n, attr);
@@ -112,9 +119,25 @@ module.exports = function iterate(graph, nodeStates, params) {
 
         const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
+        // Optionally scale this edge's attraction by its current weight.
+        let edgeAttraction = attraction;
+        if (getEdgeWeight) {
+          const weight = getEdgeWeight(
+            edge,
+            attr,
+            source,
+            target,
+            sourceAttr,
+            targetAttr,
+            undirected
+          );
+
+          if (Number.isFinite(weight)) edgeAttraction *= weight;
+        }
+
         // Attract nodes relatively to their distance:
-        const attractionX = attraction * distance * dx;
-        const attractionY = attraction * distance * dy;
+        const attractionX = edgeAttraction * distance * dx;
+        const attractionY = edgeAttraction * distance * dy;
         n1State.dx += attractionX;
         n1State.dy += attractionY;
         n2State.dx -= attractionX;
